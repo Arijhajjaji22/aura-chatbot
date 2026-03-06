@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: AUTH-SERVICE
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/auth_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  sql:
+    init:
+      mode: never
+
+app:
+  security:
+    disposable-email: "10min.com, mailinator.com, temp-mail.org, 10minutemail.com, guerrillamail.com, yopmail.com, temp-mail.io, throwawaymail.com, maildrop.cc, fakeinbox.com, tempmail.net, 10minutemail.net, mailnesia.com, temp-mail.com, 10minutemail.org, mailcatch.com, temp-mail.io, 10minutemail.co.za, mailinator.net, temp-mail.org, 10minutemail.co, maildrop.cc,20minutemail.com, mailnesia.com, temp-mail.net, 20minutemail.net, mailcatch.com, temp-mail.com, 20minutemail.org, mailinator.org, temp-mail.io, 20minutemail.co.za, maildrop.cc, temp-mail.org"
+    jwt:
+      access-token-expiration: 86400000
+      refresh-token-expiration: 604800000
+
+google:
+  client:
+    id: 486067366460-j545b6nuicqjbgh3je67m3n5pbit4ku9.apps.googleusercontent.com
+
+mail:
+  host: smtp.mailtrap.io
+  port: 2525
+  username: dacd65a382e64b
+  password: f4f9f758dc644c
+
+server:
+  port: 8081
+
+# ✅ CORRECT - "instance" doit être sous "eureka"
+eureka:
+  client:
+    service-url:
+       defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    ip-address: ${EUREKA_INSTANCE_IP_ADDRESS:127.0.0.1}

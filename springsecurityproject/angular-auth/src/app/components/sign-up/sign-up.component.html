@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aura — Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --indigo: #5b5bd6;
+  --violet: #7c3aed;
+  --fuchsia: #c026d3;
+  --cyan: #0891b2;
+  --rose: #e11d48;
+  --emerald: #059669;
+  --bg: #04040d;
+  --surface: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.06);
+  --text: #f0eeff;
+  --muted: rgba(240,238,255,0.35);
+  --dim: rgba(240,238,255,0.15);
+}
+
+html,body { height:100%; overflow:hidden; }
+body { font-family:'Lexend',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+#bg-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+.noise {
+  position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size:150px;
+}
+
+.auth-container { position:relative; z-index:2; display:flex; min-height:100vh; width:100%; }
+
+/* ══ LEFT PANEL ══ */
+.welcome-panel {
+  width:46%; min-height:100vh; position:relative;
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:52px 56px; overflow:hidden;
+  border-right:1px solid rgba(91,91,214,0.15);
+}
+.welcome-panel::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 100% 80% at -10% 0%, rgba(192,38,211,0.22) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 60% at 110% 100%, rgba(91,91,214,0.2) 0%, transparent 50%),
+    #04040d;
+  z-index:-1;
+}
+.welcome-panel::after {
+  content:''; position:absolute; top:0; right:-1px; bottom:0; width:1px;
+  background:linear-gradient(180deg,transparent 0%,rgba(192,38,211,0.7) 25%,rgba(91,91,214,0.6) 60%,rgba(8,145,178,0.4) 80%,transparent 100%);
+  background-size:100% 200%; animation:borderScroll 3s linear infinite;
+}
+@keyframes borderScroll { 0%{background-position:0% 0%} 100%{background-position:0% 200%} }
+
+/* Brand */
+.brand { display:flex; align-items:center; gap:14px; opacity:0; animation:slideIn 0.7s 0.1s cubic-bezier(0.16,1,0.3,1) forwards; }
+.brand-icon { width:52px; height:52px; position:relative; flex-shrink:0; }
+.brand-icon-ring {
+  position:absolute; inset:0; border-radius:16px;
+  background:conic-gradient(from 0deg,#5b5bd6,#7c3aed,#c026d3,#0891b2,#5b5bd6);
+  animation:spinRing 3s linear infinite;
+}
+.brand-icon-ring::after { content:''; position:absolute; inset:1.5px; background:#09091a; border-radius:14.5px; }
+.brand-icon svg { position:absolute; inset:0; margin:auto; z-index:1; filter:drop-shadow(0 0 10px rgba(91,91,214,0.9)); animation:iconGlow 3s ease-in-out infinite alternate; }
+@keyframes spinRing { to{transform:rotate(360deg)} }
+@keyframes iconGlow { from{filter:drop-shadow(0 0 6px rgba(91,91,214,0.8))} to{filter:drop-shadow(0 0 16px rgba(192,38,211,1))} }
+.brand-name {
+  font-family:'Syne',sans-serif; font-size:28px; font-weight:800; letter-spacing:-1px;
+  background:linear-gradient(90deg,#fff 0%,#a5b4fc 40%,#e879f9 80%,#a5b4fc 100%);
+  background-size:250% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; animation:shimmer 4s linear infinite;
+}
+@keyframes shimmer { from{background-position:0% center} to{background-position:250% center} }
+
+/* Welcome content */
+.welcome-content { opacity:0; animation:slideIn 0.7s 0.2s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+.welcome-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Space Mono',monospace; font-size:10px; font-weight:700;
+  letter-spacing:0.18em; text-transform:uppercase;
+  color:rgba(192,38,211,0.9); padding:6px 16px;
+  border:1px solid rgba(192,38,211,0.25); border-radius:100px;
+  background:rgba(192,38,211,0.07); width:fit-content; margin-bottom:24px;
+  position:relative; overflow:hidden;
+}
+.welcome-tag::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(192,38,211,0.15),transparent);
+  transform:translateX(-100%); animation:tagSweep 3s ease-in-out infinite;
+}
+.tag-dot {
+  width:6px; height:6px; border-radius:50%; background:#059669;
+  box-shadow:0 0 6px #059669,0 0 12px rgba(5,150,105,0.5);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes tagSweep { 0%{transform:translateX(-100%)} 50%,100%{transform:translateX(200%)} }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.welcome-title {
+  font-family:'Syne',sans-serif; font-size:clamp(42px,5vw,58px); font-weight:800;
+  line-height:1.0; letter-spacing:-2.5px; color:var(--text); margin-bottom:22px;
+}
+.welcome-title-accent { position:relative; display:inline-block; }
+.welcome-title-accent span {
+  background:linear-gradient(90deg,#e879f9 0%,#a5b4fc 50%,#67e8f9 100%);
+  background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; animation:shimmer 3s linear infinite;
+}
+.welcome-title-accent::before,.welcome-title-accent::after {
+  content:attr(data-text); position:absolute; top:0; left:0;
+  background:linear-gradient(90deg,#e879f9 0%,#a5b4fc 50%,#67e8f9 100%);
+  background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; animation:shimmer 3s linear infinite; pointer-events:none;
+}
+.welcome-title-accent::before { left:2px; animation:glitch1 4s infinite,shimmer 3s linear infinite; clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%); }
+.welcome-title-accent::after  { left:-2px; animation:glitch2 4s infinite,shimmer 3s linear infinite; clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%); }
+@keyframes glitch1 { 0%,90%,100%{transform:translate(0);opacity:0} 91%{transform:translate(-3px,1px);opacity:1} 92%{transform:translate(3px,-1px);opacity:0} 93%{transform:translate(-1px,2px);opacity:1} 94%{transform:translate(0);opacity:0} }
+@keyframes glitch2 { 0%,92%,100%{transform:translate(0);opacity:0} 93%{transform:translate(3px,-2px);opacity:1} 94%{transform:translate(-3px,1px);opacity:0} 95%{transform:translate(2px,0);opacity:1} 96%{transform:translate(0);opacity:0} }
+
+.welcome-sub { font-size:15px; line-height:1.8; color:var(--muted); font-weight:300; max-width:320px; }
+
+/* Steps indicator */
+.steps-list {
+  display:flex; flex-direction:column; gap:8px; opacity:0;
+  animation:slideIn 0.7s 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.step-item {
+  display:flex; align-items:center; gap:14px; padding:13px 18px;
+  border-radius:16px; border:1px solid var(--border); background:var(--surface);
+  backdrop-filter:blur(12px); font-size:13px; font-weight:400;
+  color:rgba(255,255,255,0.5); position:relative; overflow:hidden;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.step-item::before {
+  content:''; position:absolute; left:-100%; top:0; width:100%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(192,38,211,0.07),transparent);
+  transition:left 0.5s ease;
+}
+.step-item:hover { border-color:rgba(192,38,211,0.25); background:rgba(192,38,211,0.06); color:rgba(255,255,255,0.85); transform:translateX(6px) scale(1.01); }
+.step-item:hover::before { left:100%; }
+.step-num {
+  width:28px; height:28px; border-radius:8px; flex-shrink:0;
+  background:rgba(192,38,211,0.1); border:1px solid rgba(192,38,211,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Mono',monospace; font-size:10px; font-weight:700;
+  color:rgba(192,38,211,0.8); transition:all 0.3s;
+}
+.step-item:hover .step-num { background:rgba(192,38,211,0.2); box-shadow:0 0 12px rgba(192,38,211,0.3); }
+.step-item.done .step-num { background:rgba(5,150,105,0.15); border-color:rgba(5,150,105,0.3); color:rgba(5,150,105,0.9); }
+
+/* Panel footer */
+.panel-footer { opacity:0; animation:slideIn 0.7s 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+.ai-indicator { display:flex; align-items:center; gap:12px; padding:14px 18px; border-radius:14px; border:1px solid var(--border); background:var(--surface); backdrop-filter:blur(10px); width:fit-content; }
+.ai-dots { display:flex; gap:4px; }
+.ai-dots span { width:6px; height:6px; border-radius:50%; background:linear-gradient(135deg,var(--indigo),var(--fuchsia)); animation:waveDot 1.5s ease-in-out infinite; box-shadow:0 0 8px rgba(91,91,214,0.5); }
+.ai-dots span:nth-child(2){animation-delay:0.15s}
+.ai-dots span:nth-child(3){animation-delay:0.3s}
+@keyframes waveDot { 0%,80%,100%{transform:scaleY(0.4);opacity:0.3} 40%{transform:scaleY(1.4);opacity:1} }
+.ai-text { font-family:'Space Mono',monospace; font-size:11px; color:var(--dim); letter-spacing:0.05em; }
+.ai-text em { color:rgba(165,180,252,0.7); font-style:normal; }
+
+/* ══ RIGHT PANEL ══ */
+.form-panel {
+  flex:1; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; background:var(--bg); padding:32px 24px;
+}
+.form-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 50% 45% at 75% 5%, rgba(192,38,211,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 25% 95%, rgba(91,91,214,0.06) 0%, transparent 55%);
+  pointer-events:none;
+}
+.form-grid {
+  position:absolute; inset:0;
+  background-image:linear-gradient(rgba(91,91,214,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(91,91,214,0.04) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent);
+  pointer-events:none;
+}
+.scan-line {
+  position:absolute; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(192,38,211,0.4),rgba(91,91,214,0.3),transparent);
+  animation:scanDown 8s linear infinite; pointer-events:none; z-index:0;
+}
+@keyframes scanDown { 0%{top:-2%;opacity:0} 5%{opacity:1} 95%{opacity:1} 100%{top:102%;opacity:0} }
+
+.form-inner {
+  width:100%; max-width:420px; position:relative; z-index:1;
+  opacity:0; animation:slideIn 0.7s 0.35s cubic-bezier(0.16,1,0.3,1) forwards;
+  overflow-y:auto; max-height:100vh; padding:8px 4px;
+}
+/* hide scrollbar */
+.form-inner::-webkit-scrollbar { display:none; }
+.form-inner { -ms-overflow-style:none; scrollbar-width:none; }
+
+/* Mobile brand */
+.mobile-brand { display:none; align-items:center; gap:10px; justify-content:center; margin-bottom:28px; font-family:'Syne',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.5px; color:var(--text); }
+.mobile-brand-icon { font-size:24px; background:linear-gradient(135deg,var(--indigo),var(--fuchsia)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+/* Progress bar */
+.form-progress { display:flex; align-items:center; gap:6px; margin-bottom:28px; }
+.progress-step { height:3px; flex:1; border-radius:100px; background:rgba(255,255,255,0.07); transition:all 0.4s ease; }
+.progress-step.active { background:linear-gradient(90deg,var(--fuchsia),var(--indigo)); box-shadow:0 0 8px rgba(192,38,211,0.5); }
+.progress-step.done { background:linear-gradient(90deg,var(--fuchsia),var(--indigo)); opacity:0.4; }
+.progress-label { font-family:'Space Mono',monospace; font-size:9px; color:var(--dim); letter-spacing:0.1em; }
+
+/* Form header */
+.form-header { margin-bottom:28px; }
+.form-step { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.2em; color:var(--dim); text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.form-step::before { content:''; width:20px; height:1px; background:linear-gradient(90deg,var(--fuchsia),transparent); }
+.form-title { font-family:'Syne',sans-serif; font-size:30px; font-weight:800; letter-spacing:-1px; color:var(--text); margin-bottom:6px; line-height:1.1; }
+.form-subtitle { font-size:13.5px; color:var(--muted); font-weight:300; }
+
+/* Alerts */
+.alert { display:flex; align-items:center; gap:10px; border-radius:14px; font-size:13px; padding:11px 16px; margin-bottom:20px; animation:shake 0.4s ease; }
+.alert-danger { border:1px solid rgba(225,29,72,0.25); background:rgba(225,29,72,0.07); color:#fda4af; }
+.alert-success { border:1px solid rgba(5,150,105,0.25); background:rgba(5,150,105,0.07); color:#6ee7b7; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+/* Name row (2 cols) */
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* Fields */
+.field-group { margin-bottom:16px; }
+.field-label { display:flex; align-items:center; gap:7px; font-family:'Space Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--dim); margin-bottom:7px; }
+.field-label svg { color:rgba(192,38,211,0.6); }
+.field-wrap { position:relative; }
+.field-glow { position:absolute; inset:-1px; border-radius:15px; background:linear-gradient(135deg,var(--fuchsia),var(--indigo)); opacity:0; transition:opacity 0.3s ease; z-index:-1; }
+.field-wrap:focus-within .field-glow { opacity:0.45; }
+.field-input {
+  width:100%; background:rgba(255,255,255,0.035)!important; border:1px solid rgba(255,255,255,0.07)!important;
+  border-radius:13px!important; color:var(--text)!important; font-size:14px!important;
+  font-family:'Lexend',sans-serif!important; font-weight:400!important; padding:13px 16px!important;
+  outline:none!important; transition:all 0.3s ease!important;
+}
+.field-input::placeholder { color:var(--dim)!important; }
+.field-input:focus {
+  background:rgba(192,38,211,0.05)!important; border-color:rgba(192,38,211,0.4)!important;
+  box-shadow:0 0 0 3px rgba(192,38,211,0.09),0 0 28px rgba(192,38,211,0.06),inset 0 1px 0 rgba(255,255,255,0.04)!important;
+}
+.field-input.is-invalid { border-color:rgba(225,29,72,0.5)!important; background:rgba(225,29,72,0.04)!important; animation:shake 0.4s ease; }
+.field-wrap-pw .field-input { padding-right:50px!important; }
+.pw-toggle { position:absolute; right:13px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--dim); cursor:pointer; padding:5px; display:flex; transition:color 0.2s,transform 0.2s; }
+.pw-toggle:hover { color:#a5b4fc; transform:translateY(-50%) scale(1.15); }
+.field-error { font-family:'Space Mono',monospace; font-size:10px; color:#fb7185; margin-top:5px; padding-left:3px; letter-spacing:0.03em; }
+
+/* Password strength */
+.pw-strength { margin-top:7px; }
+.pw-strength-bar { display:flex; gap:4px; margin-bottom:4px; }
+.pw-strength-seg { height:3px; flex:1; border-radius:100px; background:rgba(255,255,255,0.07); transition:all 0.35s ease; }
+.pw-strength-label { font-family:'Space Mono',monospace; font-size:9px; color:var(--dim); letter-spacing:0.06em; }
+
+/* Terms checkbox */
+.terms-row { display:flex; align-items:flex-start; gap:10px; margin-bottom:20px; margin-top:4px; }
+.check-input-hidden { display:none; }
+.check-box {
+  width:18px; height:18px; border-radius:6px; border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.03); display:flex; align-items:center; justify-content:center;
+  transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1); flex-shrink:0; margin-top:1px;
+  position:relative; overflow:hidden; cursor:pointer;
+}
+.check-input-hidden:checked + label .check-box {
+  background:linear-gradient(135deg,var(--fuchsia),var(--indigo));
+  border-color:transparent; box-shadow:0 0 12px rgba(192,38,211,0.4); transform:scale(1.1);
+}
+.check-input-hidden:checked + label .check-box::after {
+  content:''; position:absolute; left:4px; top:2px;
+  width:5px; height:9px; border:2px solid #fff; border-top:none; border-left:none; transform:rotate(45deg);
+}
+.terms-text { font-size:12.5px; color:var(--muted); font-weight:300; line-height:1.6; cursor:pointer; }
+.terms-text a { color:rgba(165,180,252,0.85)!important; text-decoration:none!important; font-weight:500; border-bottom:1px solid rgba(165,180,252,0.2); transition:all 0.2s; }
+.terms-text a:hover { color:#c4b5fd!important; border-bottom-color:rgba(196,181,253,0.5); }
+
+/* Submit */
+.btn-submit {
+  width:100%; background:linear-gradient(135deg,var(--fuchsia) 0%,var(--indigo) 100%);
+  border:none; border-radius:14px; padding:15px 24px; font-size:14px; font-weight:600;
+  font-family:'Lexend',sans-serif; letter-spacing:0.06em; color:#fff; cursor:pointer;
+  position:relative; overflow:hidden; box-shadow:0 4px 28px rgba(192,38,211,0.45);
+  transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1); margin-bottom:20px;
+}
+.btn-submit::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.18) 0%,transparent 55%); pointer-events:none; }
+.btn-submit::after { content:''; position:absolute; top:0; left:-150%; width:70%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); transform:skewX(-20deg); transition:left 0.6s ease; }
+.btn-submit:hover:not(:disabled) { transform:translateY(-3px) scale(1.02); box-shadow:0 12px 44px rgba(192,38,211,0.6),0 0 0 1px rgba(91,91,214,0.35),inset 0 1px 0 rgba(255,255,255,0.15); }
+.btn-submit:hover:not(:disabled)::after { left:160%; }
+.btn-submit:active:not(:disabled) { transform:scale(0.97) translateY(0); }
+.btn-submit:disabled { opacity:0.3; cursor:not-allowed; }
+.btn-submit-inner { display:flex; align-items:center; justify-content:center; gap:10px; position:relative; z-index:1; }
+.spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,0.25); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* Divider */
+.divider { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.divider-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.07),transparent); }
+.divider-text { font-family:'Space Mono',monospace; font-size:10px; color:var(--dim); white-space:nowrap; letter-spacing:0.1em; }
+
+/* Google */
+.btn-google {
+  width:100%; display:flex; align-items:center; justify-content:center; gap:12px;
+  padding:13px 20px; border-radius:14px; border:1px solid rgba(255,255,255,0.07);
+  background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.65); font-size:14px;
+  font-weight:400; font-family:'Lexend',sans-serif; cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); position:relative; overflow:hidden; margin-bottom:24px;
+}
+.btn-google::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent); opacity:0; transition:opacity 0.25s; }
+.btn-google:hover:not(:disabled) { border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.07); color:#fff; transform:translateY(-2px) scale(1.01); box-shadow:0 8px 28px rgba(0,0,0,0.3); }
+.btn-google:hover:not(:disabled)::before { opacity:1; }
+.btn-google:disabled { opacity:0.25; cursor:not-allowed; }
+
+/* Footer */
+.form-footer { text-align:center; font-size:13px; color:var(--muted); font-weight:300; }
+.form-footer a { color:rgba(165,180,252,0.9)!important; text-decoration:none!important; font-weight:600; border-bottom:1px solid rgba(165,180,252,0.25); padding-bottom:1px; transition:all 0.2s; }
+.form-footer a:hover { color:#c4b5fd!important; border-bottom-color:rgba(196,181,253,0.5); }
+
+/* Keyframes */
+@keyframes slideIn { from{opacity:0;transform:translateY(16px);filter:blur(8px)} to{opacity:1;transform:translateY(0);filter:blur(0)} }
+
+/* Cursor glow */
+.cursor-glow { position:fixed; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(192,38,211,0.07) 0%,transparent 70%); pointer-events:none; z-index:0; transform:translate(-50%,-50%); transition:left 0.15s ease,top 0.15s ease; }
+
+/* Mobile */
+.mobile-brand { display:none; }
+@media (max-width:768px) {
+  .welcome-panel { display:none; }
+  .form-panel { padding:32px 20px; }
+  .mobile-brand { display:flex; }
+  .form-title { font-size:26px; }
+  .field-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Fond Animé (Les ID sont utilisés par le TS via AfterViewInit) -->
+<!-- Fond Animé & Effets -->
+<div class="cursor-glow" id="cursorGlow"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+
+<div class="auth-container">
+
+  <!-- ══ LEFT PANEL (Welcome Page) ══ -->
+  <div class="welcome-panel">
+    <div class="scan-line"></div>
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">
+        <div class="brand-icon-ring"></div>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="3" fill="url(#ic2)"/>
+          <circle cx="12" cy="12" r="6" stroke="url(#ir3)" stroke-width="1.5" fill="none" opacity="0.9"/>
+          <circle cx="12" cy="12" r="9.5" stroke="url(#ir4)" stroke-width="1" fill="none" opacity="0.45"/>
+          <line x1="12" y1="1" x2="12" y2="3.5" stroke="url(#iray2)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="12" y1="20.5" x2="12" y2="23" stroke="url(#iray2)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="1" y1="12" x2="3.5" y2="12" stroke="url(#iray2)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20.5" y1="12" x2="23" y2="12" stroke="url(#iray2)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="3.5" y1="3.5" x2="5.5" y2="5.5" stroke="url(#iray2)" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="18.5" y1="18.5" x2="20.5" y2="20.5" stroke="url(#iray2)" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="20.5" y1="3.5" x2="18.5" y2="5.5" stroke="url(#iray2)" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="3.5" y1="20.5" x2="5.5" y2="18.5" stroke="url(#iray2)" stroke-width="1.2" stroke-linecap="round"/>
+          <defs>
+            <radialGradient id="ic2"><stop offset="0%" stop-color="#fce7ff"/><stop offset="100%" stop-color="#c026d3"/></radialGradient>
+            <linearGradient id="ir3" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e879f9"/><stop offset="100%" stop-color="#c026d3"/></linearGradient>
+            <linearGradient id="ir4" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#e879f9"/></linearGradient>
+            <linearGradient id="iray2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e879f9"/><stop offset="100%" stop-color="#c026d3"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name">Aura</span>
+    </div>
+
+    <!-- Welcome content -->
+    <div class="welcome-content">
+      <div class="welcome-tag">
+        <span class="tag-dot"></span>
+        Create Your Account
+      </div>
+      <h1 class="welcome-title">
+        Join<br>
+        <span class="welcome-title-accent" data-text="Aura.">
+          <span>Aura.</span>
+        </span>
+      </h1>
+      <p class="welcome-sub">
+        Start your journey with your personal<br>
+        AI assistant. It only takes a minute.
+      </p>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-list">
+      <div class="step-item done">
+        <div class="step-num">✓</div>
+        <span>Choose your plan</span>
+      </div>
+        <div class="step-item" style="border-color:rgba(192,38,211,0.25);background:rgba(192,38,211,0.06);color:rgba(255,255,255,0.85)">
+        <div class="step-num" style="background:rgba(192,38,211,0.15);border-color:rgba(192,38,211,0.35);color:rgba(192,38,211,0.9)">02</div>
+        <span>Create your account</span>
+        <span style="margin-left:auto;font-family:'Space Mono',monospace;font-size:9px;padding:2px 8px;border-radius:100px;background:rgba(192,38,211,0.1);border:1px solid rgba(192,38,211,0.25);color:rgba(192,38,211,0.8)">NOW</span>
+      </div>
+    
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <span>Start chatting with Aura</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="panel-footer">
+      <div class="ai-indicator">
+        <div class="ai-dots"><span></span><span></span><span></span></div>
+        <span class="ai-text">Aura is <em>ready for you...</em></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL (Form) ══ -->
+  <div class="form-panel">
+      <div class="form-bg"></div>
+    <div class="form-grid"></div>
+    <div class="scan-line" style="animation-delay:4s"></div>
+    <div class="form-inner">
+      <div class="mobile-brand">
+        <span class="mobile-brand-icon">✦</span>
+        <span>Aura</span>
+      </div>
+      <!-- Progress -->
+      <div class="form-progress">
+        <div class="progress-step done"></div>
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+        <span class="progress-label">STEP 2/3</span>
+      </div>
+
+      <div class="form-header">
+        <div class="form-step">Registration</div>
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-subtitle">Fill in your details to get started</p>
+      </div>
+
+      <!-- Alertes Angular -->
+      <div class="alert alert-danger" *ngIf="errorMessage">
+        <span>{{ errorMessage }}</span>
+      </div>
+      <div class="alert alert-success" *ngIf="successMessage">
+        <span>{{ successMessage }}</span>
+      </div>
+
+      <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
+        
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">First Name</label>
+            <div class="field-wrap">
+              <input type="text" formControlName="firstName" class="field-input" placeholder="John"
+                     [class.is-invalid]="submitted && f['firstName'].errors">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Last Name</label>
+            <div class="field-wrap">
+              <input type="text" formControlName="lastName" class="field-input" placeholder="Doe"
+                     [class.is-invalid]="submitted && f['lastName'].errors">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Email</label>
+          <div class="field-wrap">
+            <input type="email" formControlName="email" class="field-input" placeholder="you@example.com"
+                   (input)="errorMessage = ''"
+                   [class.is-invalid]="submitted && f['email'].errors">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Phone Number</label>
+          <div class="field-wrap">
+            <input type="tel" formControlName="phoneNumber" class="field-input" placeholder="+216..."
+                   [class.is-invalid]="submitted && f['phoneNumber'].errors">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <div class="field-wrap field-wrap-pw">
+            <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="field-input" 
+                   placeholder="••••••••" [class.is-invalid]="submitted && f['password'].errors">
+            <button type="button" class="pw-toggle" (click)="showPassword = !showPassword">
+              <svg *ngIf="!showPassword" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg *ngIf="showPassword" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Confirm Password</label>
+          <div class="field-wrap">
+            <input type="password" formControlName="confirmPassword" class="field-input" placeholder="••••••••"
+                   [class.is-invalid]="submitted && (f['confirmPassword'].errors || signUpForm.hasError('mismatch'))">
+          </div>
+          <div class="field-error" *ngIf="submitted && signUpForm.hasError('mismatch')">
+            Passwords do not match
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="loading">
+          <span class="btn-submit-inner" *ngIf="!loading">Create Account</span>
+          <span class="btn-submit-inner" *ngIf="loading">
+            <span class="spinner"></span> Creating...
+          </span>
+        </button>
+ <!-- Divider -->
+        <div class="divider">
+          <span class="divider-line"></span>
+          <span class="divider-text">or sign up with</span>
+          <span class="divider-line"></span>
+        </div>
+
+         <button type="button" class="btn-google" (click)="onGoogleSignIn()" [disabled]="loading">
+<svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+       
+    Sign in with Google
+  </button>
+
+      </form>
+
+      <p class="form-footer">
+        Already have an account? <a routerLink="/login">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

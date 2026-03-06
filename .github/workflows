@@ -1,0 +1,83 @@
+name: CI — Aura Chatbot
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+
+  build-eureka:
+    name: Build Eureka Server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Build Eureka
+        run: |
+          cd eureka-server
+          chmod +x mvnw
+          ./mvnw package -DskipTests
+
+  build-auth:
+    name: Build Auth Service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Build Auth
+        run: |
+          cd springsecurityproject
+          chmod +x mvnw
+          ./mvnw package -DskipTests
+
+  build-gateway:
+    name: Build Gateway
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Build Gateway
+        run: |
+          cd gateway
+          chmod +x mvnw
+          ./mvnw package -DskipTests
+
+  build-chatbot:
+    name: Build Chatbot Service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Build Chatbot
+        run: |
+          cd AI-with-spring
+          chmod +x mvnw
+          ./mvnw package -DskipTests
+
+  build-angular:
+    name: Build Angular
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '14'
+      - name: Build Angular
+        run: |
+          cd springsecurityproject/angular-auth
+          npm install
+          npm run build
