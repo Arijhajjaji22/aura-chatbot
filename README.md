@@ -44,7 +44,7 @@ Assistant IA conversationnel full-stack avec Spring Boot microservices, Angular 
 - 🖼️ **Analyse d'images** — vision IA via OpenRouter
 - 🌐 **Web scraping** — recherche Google News en temps réel
 - 🔐 **Auth complète** — JWT asymétrique RSA, Google OAuth, email verification
-- 📱 **UI moderne** — sidebar avec historique, streaming SSE, markdown
+- 📱 **UI moderne** — sidebar avec historique, markdown
 - 🗄️ **Persistance** — conversations et fichiers sauvegardés en base
 
 ---
