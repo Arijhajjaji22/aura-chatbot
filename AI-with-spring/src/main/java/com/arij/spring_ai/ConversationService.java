@@ -1,7 +1,10 @@
 package com.arij.spring_ai;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,6 +17,7 @@ public class ConversationService {
         this.conversationRepository = conversationRepository;
     }
 
+    @CacheEvict(value = "conversations", key = "#userId")
     public ConversationEntity getOrCreate(String conversationId, String userId, String firstMessage) {
         return conversationRepository.findById(conversationId)
             .orElseGet(() -> {
@@ -24,10 +28,13 @@ public class ConversationService {
             });
     }
 
+    @Cacheable(value = "conversations", key = "#userId")
     public List<ConversationEntity> getUserConversations(String userId) {
+        System.out.println("📦 DB query conversations: " + userId);
         return conversationRepository.findByUserIdOrderByLastMessageAtDesc(userId);
     }
 
+    @CacheEvict(value = "conversations", allEntries = true)
     public void updateLastMessage(String conversationId) {
         conversationRepository.findById(conversationId).ifPresent(conv -> {
             conv.setLastMessageAt(LocalDateTime.now());
@@ -36,6 +43,7 @@ public class ConversationService {
     }
 
     @Transactional
+    @CacheEvict(value = "conversations", allEntries = true)
     public void deleteConversation(String conversationId, String userId) {
         if (!conversationRepository.existsByIdAndUserId(conversationId, userId)) {
             throw new RuntimeException("Conversation not found or access denied");

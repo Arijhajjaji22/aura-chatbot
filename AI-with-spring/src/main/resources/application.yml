@@ -3,11 +3,11 @@ spring:
     name: CHATBOT-SERVICE
   ai:
     openai:
-      api-key: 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
+      api-key: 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
       base-url: https://openrouter.ai/api
       chat:
         options:
-          model: openrouter/auto
+          model: arcee-ai/trinity-large-preview:free
 
   datasource:
    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/auth_db}
@@ -21,6 +21,15 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: 6379
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000 # 1 heure en millisecondes
 
 server:
   port: 9095

@@ -1,11 +1,14 @@
 package com.arij.spring_ai;
 
 import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "conversations")
-public class ConversationEntity {
+public class ConversationEntity implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     private String id;
