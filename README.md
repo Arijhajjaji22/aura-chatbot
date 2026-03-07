@@ -7,32 +7,28 @@ Assistant IA conversationnel full-stack avec Spring Boot microservices, Angular 
 ## 🏗️ Architecture
 ```
 ┌─────────────────────────────────────────────────────┐
-│                    Angular (port 4200)               │
-└──────────────────────┬──────────────────────────────┘
+│              Eureka Server (port 8761)               │
+│         Service Discovery — enregistrement           │
+└──────┬───────────────┬───────────────┬──────────────┘
+       │               │               │
+┌──────▼──────┐ ┌──────▼──────┐ ┌─────▼──────┐
+│ Auth Service│ │  Chatbot    │ │  Gateway   │
+│  port 8081  │ │  port 9095  │ │  port 8080 │
+└──────┬──────┘ └──────┬──────┘ └─────┬──────┘
+       │               │               │
+┌──────▼───────────────▼──────────────▼──────┐
+│              PostgreSQL (port 5432)         │
+└─────────────────────────────────────────────┘
                        │
-┌──────────────────────▼──────────────────────────────┐
-│              API Gateway (port 8080)                 │
-│         Spring Cloud Gateway + JWT Filter            │
-└──────┬───────────────┬──────────────────────────────┘
-       │               │
-┌──────▼──────┐ ┌──────▼──────────┐
-│ Auth Service│ │ Chatbot Service │
-│  port 8081  │ │   port 9095     │
-│  JWT + RSA  │ │  Spring AI +    │
-│  PostgreSQL │ │  OpenRouter +   │
-│             │ │  RAG + PGVector │
-└──────┬──────┘ └──────┬──────────┘
-       │               │
-┌──────▼───────────────▼──────────┐
-│         PostgreSQL (port 5432)  │
-│   auth_db  │  chatspring        │
-│            │  + pgvector        │
-└─────────────────────────────────┘
-       │
-┌──────▼──────────────────────────┐
-│     Eureka Server (port 8761)   │
-│       Service Discovery         │
-└─────────────────────────────────┘
+              ┌────────▼────────┐
+              │   Redis Cache   │
+              │   port 6379     │
+              └─────────────────┘
+                       │
+┌──────────────────────▼──────────────────────┐
+│           Angular + Nginx (port 4200)        │
+│              point d'entrée user             │
+└─────────────────────────────────────────────┘
 ```
 
 ---
@@ -46,6 +42,8 @@ Assistant IA conversationnel full-stack avec Spring Boot microservices, Angular 
 - 🔐 **Auth complète** — JWT asymétrique RSA, Google OAuth, email verification
 - 📱 **UI moderne** — sidebar avec historique, markdown
 - 🗄️ **Persistance** — conversations et fichiers sauvegardés en base
+- ⚡ **Cache Redis** — conversations et messages cachés en mémoire (TTL 1-2h)
+- 🔀 **Nginx Reverse Proxy** — résolution CORS, point d'entrée unique
 
 ---
 
@@ -102,12 +100,30 @@ JWT_REFRESH_EXPIRATION=604800000
 | Spring Cloud Gateway | API Gateway + JWT |
 | Spring Security | Authentification |
 | Spring AI | Intégration LLM |
-| OpenRouter API | Modèles IA (Gemini, etc.) |
+| OpenRouter API | Modèles IA (Arcee Trinity, Llama, Mistral...) |
 | PGVector | Embeddings RAG |
 | Angular 10 | Frontend SPA |
+| Nginx | Reverse Proxy + résolution CORS |
 | Docker Compose | Orchestration |
 | Eureka | Service Discovery |
 | PostgreSQL 16 | Base de données |
+| Redis | Cache conversations et messages (TTL 1-2h) |
+
+---
+
+## ⚡ Cache Redis
+
+Redis est utilisé pour mettre en cache les données fréquemment consultées :
+
+| Cache | Clé | TTL |
+|-------|-----|-----|
+| Messages | `messages::{conversationId}_{userId}` | 2h |
+| Conversations | `conversations::{userId}` | 1h |
+
+**Comportement :**
+- 1ère requête → PostgreSQL → stocké dans Redis
+- Requêtes suivantes → Redis directement (pas de DB)
+- Écriture → cache invalidé automatiquement (`@CacheEvict`)
 
 ---
 
@@ -120,8 +136,8 @@ aura-chatbot/
 ├── eureka-server/              # Service Discovery
 ├── gateway/                    # API Gateway + JWT Filter
 ├── springsecurityproject/      # Auth Service + Angular Frontend
-│   └── angular-auth/           # Application Angular
-└── AI-with-spring/             # Chatbot Service + RAG
+│   └── angular-auth/           # Application Angular + Nginx
+└── AI-with-spring/             # Chatbot Service + RAG + Redis Cache
 ```
 
 ---
